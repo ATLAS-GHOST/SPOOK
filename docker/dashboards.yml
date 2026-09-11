@@ -3,5 +3,5 @@ providers:
   - name: default
     type: file
     options:
-      path: /opt/grafana/conf/provisioning/dashboards
+      path: /var/lib/grafana/dashboards
     allowUiUpdates: true

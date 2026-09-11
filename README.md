@@ -87,6 +87,7 @@ Run the container:
   ```
   docker run -d \
   -p 9090:9090 -p 3000:3000 -p 4318:4318 -p 9464:9464 \
+  -v "$PWD/dashboards:/var/lib/grafana/dashboards" \
   --name monitoring \
   --cpus="1.0" \
   --memory="1024m" \
@@ -99,6 +100,44 @@ OTLP receiver (metrics ingestion from scripts): 4318
 Prometheus exporter endpoint for scraping: 9464    
 
 This command also limits Grafana to a maximum of 1 CPU core and 1024 MB of RAM.
+
+Grafana now loads dashboards from `/var/lib/grafana/dashboards` at runtime. Mount a
+host folder there to update dashboards without rebuilding the image:
+
+```
+mkdir -p dashboards
+cp docker/dashboard.json dashboards/
+docker restart monitoring
+```
+
+If the mounted folder is empty, the container copies the bundled dashboard into it
+on startup.
+
+For A-GHOST host-network testing, run SPOOK on the host network and mount the
+dashboard folder:
+
+```
+docker run -d \
+  --network=host \
+  -v "$PWD/dashboards:/var/lib/grafana/dashboards" \
+  --name monitoring \
+  --cpus="1.0" \
+  --memory="1024m" \
+  monitoring-stack
+```
+
+With `--network=host`, Docker port mappings are not needed. Grafana is available
+from the host at:
+
+```
+http://localhost:3000
+```
+
+The OTEL HTTP receiver is available to other host-network containers at:
+
+```
+http://127.0.0.1:4318/v1/metrics
+```
 
 5. If needed, clean up old containers which may have similar names:  
    ```docker rm monitoring```
@@ -172,5 +211,3 @@ To verify:
 To stop the container and its images, run:
 
 1. `docker stop monitoring && docker rm monitoring`
-
-
