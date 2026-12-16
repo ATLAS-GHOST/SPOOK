@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: aghost-service-metrics
+    folder: Services
+    type: file
+    options:
+      path: /usr/share/spook/services

@@ -1,0 +1,15 @@
+uid: aghost-ptp
+title: A-GHOST PTP
+panels:
+  - [Exporter reachable, short, 'up{job="aghost-ptp"}']
+  - [PTP process running, short, 'aghost_ptp_process_up{job="aghost-ptp"}']
+  - [CPU minus NIC clock, ns, 'aghost_ptp_cpu_minus_nic_ns{job="aghost-ptp"}']
+  - [FPGA servo offset from master, ns, 'aghost_ptp_fpga_offset_ns{job="aghost-ipbus"} and (aghost_ptp_fpga_sample_valid{job="aghost-ipbus"} == 1)']
+  - [CPU frequency correction (ppb), short, 'aghost_ptp_cpu_frequency_correction_ppb{job="aghost-ptp"}']
+  - [FPGA frequency correction (register units), short, 'aghost_ptp_fpga_frequency_correction_raw{job="aghost-ipbus"} and (aghost_ptp_fpga_sample_valid{job="aghost-ipbus"} == 1)']
+  - [FPGA path delay, ns, 'aghost_ptp_path_delay_ns{job="aghost-ipbus"} and (aghost_ptp_fpga_sample_valid{job="aghost-ipbus"} == 1)']
+  - [FPGA synchronized, short, 'aghost_ptp_fpga_synchronized{job="aghost-ipbus"} and (aghost_ptp_fpga_sample_valid{job="aghost-ipbus"} == 1)']
+  - [Observed synchronization losses, short, 'aghost_ptp_fpga_sync_losses_total{job="aghost-ipbus"}']
+  - [PTP messages transmitted, short, 'aghost_ptp_messages_transmitted_total{job="aghost-ptp"}']
+  - [Time since last synchronization, s, 'aghost_ptp_seconds_since_sync{job="aghost-ipbus"}']
+  - [FPGA timing sample valid, short, 'aghost_ptp_fpga_sample_valid{job="aghost-ipbus"}']

@@ -1,4 +1,6 @@
 FROM alpine:3.23.3
+LABEL org.a-ghost.component=spook
+ENV SPOOK_OTLP_LISTEN_ENDPOINT=0.0.0.0:4318
 
 ARG TARGETARCH
 ARG PROMETHEUS_VERSION=3.5.1
@@ -52,6 +54,8 @@ RUN mkdir -p /usr/share/spook/dashboards /var/lib/grafana/dashboards
 COPY dashboard.json tx_worker_dashboard.json /usr/share/spook/dashboards/
 
 COPY otel-collector-config.yaml /etc/otel/config.yaml
+COPY service-dashboards/ /usr/share/spook/services/
+COPY service-providers.yml /opt/grafana/conf/provisioning/dashboards/services.yml
 
 
 COPY entrypoint.sh /entrypoint.sh

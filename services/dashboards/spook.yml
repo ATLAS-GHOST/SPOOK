@@ -1,0 +1,14 @@
+uid: aghost-spook
+title: A-GHOST SPOOK
+panels:
+  - [Scrape targets reachable, short, 'up{job=~"spook-grafana|spook-collector|prometheus|otel_metrics"}']
+  - [Collector uptime, s, 'otelcol_process_uptime{job="spook-collector"}']
+  - [Collector resident memory, bytes, 'otelcol_process_memory_rss{job="spook-collector"}']
+  - [Collector CPU (cores), short, 'rate(otelcol_process_cpu_seconds{job="spook-collector"}[1m])']
+  - [Metric points accepted per second, ops, 'rate(otelcol_receiver_accepted_metric_points{job="spook-collector"}[1m])']
+  - [Metric points refused per second, ops, 'rate(otelcol_receiver_refused_metric_points{job="spook-collector"}[1m])']
+  - [Metric points exported per second, ops, 'rate(otelcol_exporter_sent_metric_points{job="spook-collector"}[1m])']
+  - [Grafana and Prometheus resident memory, bytes, 'process_resident_memory_bytes{job=~"spook-grafana|prometheus"}']
+  - [Grafana and Prometheus CPU (cores), short, 'rate(process_cpu_seconds_total{job=~"spook-grafana|prometheus"}[1m])']
+  - [Grafana HTTP requests in flight, short, 'grafana_http_request_in_flight{job="spook-grafana"}']
+  - [Prometheus active time series, short, 'prometheus_tsdb_head_series{job="prometheus"}']

@@ -1,0 +1,16 @@
+uid: aghost-ipbus
+title: A-GHOST IPbus
+panels:
+  - [Exporter reachable, short, 'up{job="aghost-ipbus"}']
+  - [FPGA connected, short, 'aghost_ipbus_connected{job="aghost-ipbus"}']
+  - [Transaction attempts, short, 'aghost_ipbus_transactions_total{job="aghost-ipbus"}']
+  - [Successful transactions per second, ops, 'aghost_ipbus_transactions_per_second{job="aghost-ipbus"}']
+  - [Register reads, short, 'aghost_ipbus_register_reads_total{job="aghost-ipbus"}']
+  - [Register writes, short, 'aghost_ipbus_register_writes_total{job="aghost-ipbus"}']
+  - [Last transaction latency, µs, 'aghost_ipbus_transaction_latency_us{job="aghost-ipbus"}']
+  - [Timeouts, short, 'aghost_ipbus_timeouts_total{job="aghost-ipbus"}']
+  - [Errors (includes timeouts), short, 'aghost_ipbus_errors_total{job="aghost-ipbus"}']
+  - [CLI commands by result, short, 'aghost_mon_commands_total{job="aghost-ipbus"}']
+  - [Last command duration, ms, 'aghost_mon_command_duration_ms{job="aghost-ipbus"}']
+  - [I2C errors, short, 'aghost_ipbus_i2c_errors_total{job="aghost-ipbus"}']
+  - [Last successful communication, dateTimeAsIso, '1000 * (aghost_ipbus_last_success_timestamp_seconds{job="aghost-ipbus"} > 0)']

@@ -1,0 +1,123 @@
+name: Build and publish SPOOK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish verified images to CERN Harbor
+        type: boolean
+        default: false
+
+env:
+  REGISTRY_PROJECT: ${{ vars.REGISTRY_PROJECT || 'atlas-ngt-wp21' }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spook-image:
+    name: SPOOK image
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_name == github.event.repository.default_branch && 'harbor' || '' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build SPOOK image
+        env:
+          SPOOK_IMAGE: aghost-spook:ci
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes python3-yaml
+          bash build.sh
+
+      - name: Verify SPOOK image
+        run: |
+          docker image inspect aghost-spook:ci >/dev/null
+          docker run --rm --entrypoint /bin/sh aghost-spook:ci -ec '
+            test -x /entrypoint.sh
+            test -x /opt/prometheus/prometheus
+            test -x /opt/grafana/bin/grafana-server
+            test -x /opt/otelcol
+            /opt/prometheus/promtool check config /etc/prometheus/prometheus.yml
+            test -s /usr/share/spook/services/ipbus.json
+            test -s /usr/share/spook/services/ptp.json
+          '
+
+      - name: Smoke-test Grafana, Prometheus, and the OTLP collector
+        run: |
+          cid=$(docker run -d --network none \
+            --mount type=bind,src=/proc,dst=/hostfs/proc,readonly \
+            --mount type=bind,src=/sys,dst=/hostfs/sys,readonly \
+            -e SPOOK_OTLP_LISTEN_ENDPOINT=127.0.0.1:4318 aghost-spook:ci)
+          trap 'docker logs "$cid"; docker rm -f "$cid"' EXIT
+          for attempt in $(seq 1 30); do
+            test "$(docker inspect --format '{{.State.Running}}' "$cid")" = true || exit 1
+            if docker exec "$cid" sh -ec '
+              wget -q -O /dev/null http://127.0.0.1:3000/api/health
+              wget -q -O /dev/null http://127.0.0.1:9090/-/ready
+              wget -q -O /dev/null http://127.0.0.1:9464/metrics
+              wget -q -O /dev/null http://127.0.0.1:8888/metrics
+              wget -q -O /dev/null http://127.0.0.1:3000/metrics
+              for uid in aghost-ipbus aghost-ptp aghost-spook; do
+                wget -q --header="Authorization: Basic YWRtaW46YWRtaW4=" -O /dev/null "http://127.0.0.1:3000/api/dashboards/uid/$uid"
+              done
+            '; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Log in to CERN Harbor
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_name == github.event.repository.default_branch
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: registry.cern.ch
+          username: ${{ vars.REGISTRY_USER || secrets.REGISTRY_USER }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+
+      - name: Push verified SPOOK platform image
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_name == github.event.repository.default_branch
+        run: |
+          arch="$(docker image inspect --format '{{.Architecture}}' aghost-spook:ci)"
+          target="registry.cern.ch/$REGISTRY_PROJECT/aghost-spook:sha-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$arch"
+          docker tag aghost-spook:ci "$target"
+          docker push "$target"
+
+  spook-manifest:
+    name: Publish SPOOK multi-architecture manifest
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_name == github.event.repository.default_branch
+    needs: spook-image
+    runs-on: ubuntu-24.04
+    environment: harbor
+    steps:
+      - name: Log in to CERN Harbor
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_name == github.event.repository.default_branch
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: registry.cern.ch
+          username: ${{ vars.REGISTRY_USER || secrets.REGISTRY_USER }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+      - name: Publish tested platforms
+        run: |
+          target="registry.cern.ch/$REGISTRY_PROJECT/aghost-spook:sha-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker buildx imagetools create -t "$target" "$target-amd64" "$target-arm64"
+          docker buildx imagetools inspect "$target"
+          for arch in amd64 arm64; do
+            alias="registry.cern.ch/$REGISTRY_PROJECT/aghost-spook:$arch"
+            docker buildx imagetools create --prefer-index=false -t "$alias" "$target-$arch"
+            printf '%s\n' "$alias" >> "$GITHUB_STEP_SUMMARY"
+          done
+          printf '%s\n' "$target" >> "$GITHUB_STEP_SUMMARY"

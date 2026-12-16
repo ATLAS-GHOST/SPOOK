@@ -1,0 +1,38 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: ${env:SPOOK_OTLP_LISTEN_ENDPOINT}
+
+  hostmetrics/aghost:
+    root_path: /hostfs
+    collection_interval: 1s
+    scrapers:
+      cpu:
+        metrics:
+          system.cpu.utilization:
+            enabled: true
+      process:
+        include:
+          names: ["^daqiri_aghost.*"]
+          match_type: regexp
+        mute_process_all_errors: true
+        metrics:
+          process.cpu.utilization:
+            enabled: true
+          process.context_switches:
+            enabled: true
+          process.threads:
+            enabled: true
+
+exporters:
+  prometheus:
+    endpoint: "0.0.0.0:9464"
+    resource_to_telemetry_conversion:
+      enabled: true
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp, hostmetrics/aghost]
+      exporters: [prometheus]
