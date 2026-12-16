@@ -70,7 +70,7 @@ jobs:
               wget -q -O /dev/null http://127.0.0.1:9464/metrics
               wget -q -O /dev/null http://127.0.0.1:8888/metrics
               wget -q -O /dev/null http://127.0.0.1:3000/metrics
-              for uid in aghost-ipbus aghost-ptp aghost-spook; do
+              for uid in aghost-ipbus aghost-ptp aghost-spook aghost-readout; do
                 wget -q --header="Authorization: Basic YWRtaW46YWRtaW4=" -O /dev/null "http://127.0.0.1:3000/api/dashboards/uid/$uid"
               done
             '; then

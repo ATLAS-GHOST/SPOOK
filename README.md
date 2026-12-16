@@ -28,3 +28,11 @@ variable `REGISTRY_USER` and secret `REGISTRY_PASSWORD` in this repository or it
 `harbor` environment. The default project is `atlas-ngt-wp21` (override with
 `REGISTRY_PROJECT`). Deploy `registry.cern.ch/atlas-ngt-wp21/aghost-spook:arm64`
 on IGX or `:amd64` on x86.
+## Readout monitoring
+
+The Services / A-GHOST Readout dashboard (`/d/aghost-readout`) consumes OTLP
+pushes on port 4318. No readout scrape port or additional target is required.
+The heartbeat legend identifies the mode (loopback or rx_fpga), backend,
+inference setting, DAQIRI version and source revisions. Samples older than
+ten seconds disappear from the live view. No data means no recent telemetry,
+not zero packet loss. Last RX age is sampled at the readout telemetry cadence.

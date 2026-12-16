@@ -1,0 +1,11 @@
+uid: aghost-readout
+title: A-GHOST Readout
+panels:
+  - ["Active mode and build (heartbeat age)","s","min by (worker,backend,inference,daqiri_version,daqiri_revision,readout_revision) ((time() - a_ghost_metric_value_ratio{name=\"readout.heartbeat_seconds\"} < 10))"]
+  - ["RX ready","short","(a_ghost_metric_value_ratio{name=\"readout.rx_ready\"}) and on(worker,backend,rx_interface,tx_interface) (time() - a_ghost_metric_value_ratio{name=\"readout.heartbeat_seconds\"} < 10)"]
+  - ["Last RX observation age","s","(time() - a_ghost_metric_value_ratio{name=\"readout.last_rx_observed_seconds\"}) and on(worker,backend,rx_interface,tx_interface) (time() - a_ghost_metric_value_ratio{name=\"readout.heartbeat_seconds\"} < 10)"]
+  - ["Requested TX (Gb/s, loopback only)","short","(a_ghost_metric_value_ratio{name=\"readout.requested_gbps\"}) and on(worker,backend,rx_interface,tx_interface) (time() - a_ghost_metric_value_ratio{name=\"readout.heartbeat_seconds\"} < 10)"]
+  - ["Application RX throughput","bps","(a_ghost_metric_value_ratio{name=\"rx.bytes_per_second\"} * 8) and on(worker,backend,rx_interface,tx_interface) (time() - a_ghost_metric_value_ratio{name=\"readout.heartbeat_seconds\"} < 10)"]
+  - ["Application TX throughput (loopback)","bps","(a_ghost_metric_value_ratio{name=\"tx.bytes_per_second\",worker=\"loopback\"} * 8) and on(worker,backend,rx_interface,tx_interface) (time() - a_ghost_metric_value_ratio{name=\"readout.heartbeat_seconds\"} < 10)"]
+  - ["Inference batches per second","ops","(a_ghost_metric_value_ratio{name=\"ml.inference_batches_per_second\"}) and on(worker,backend,rx_interface,tx_interface) (time() - a_ghost_metric_value_ratio{name=\"readout.heartbeat_seconds\"} < 10)"]
+  - ["Inference latency","ms","(a_ghost_metric_value_ratio{name=\"ml.inference_latency_ms\"}) and on(worker,backend,rx_interface,tx_interface) (time() - a_ghost_metric_value_ratio{name=\"readout.heartbeat_seconds\"} < 10)"]
