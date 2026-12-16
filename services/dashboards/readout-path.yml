@@ -1,0 +1,29 @@
+uid: aghost-readout-path
+title: A-GHOST Readout Path
+# Each edge: source, destination, activity signal. A $label uses heartbeat metadata.
+paths:
+  loopback:
+    - [CPU-paced TX, TX buffers, tx]
+    - [TX buffers, TX NIC, tx]
+    - [TX NIC, Physical QSFP loopback, tx]
+    - [Physical QSFP loopback, RX NIC, rx]
+  rx_fpga:
+    - [External FPGA, RX NIC, rx]
+branches:
+  - edges: [[CPU queue control, RX NIC, control]]
+  - when: {rx_memory: GPU}
+    edges: [[RX NIC, GPU memory, rx]]
+  - when: {rx_memory: host}
+    edges: [[RX NIC, Host RX memory, rx]]
+  - when: {rx_memory: GPU, inference: disabled}
+    edges: [[GPU memory, Release RX buffers, rx]]
+  - when: {rx_memory: host, inference: disabled}
+    edges: [[Host RX memory, Release RX buffers, rx]]
+  - when: {rx_memory: GPU, inference: enabled}
+    edges: [[GPU memory, CUDA batch packing, ml], [CUDA batch packing, "$model_node", ml]]
+  - when: {rx_memory: host, inference: enabled}
+    edges: [[Host RX memory, Copy to GPU batch, ml], [Copy to GPU batch, "$model_node", ml]]
+  - when: {inference: enabled}
+    edges: [["$model_node", Anomaly scores, ml]]
+  - when: {score_storage: enabled}
+    edges: [[Anomaly scores, Score file, ml]]

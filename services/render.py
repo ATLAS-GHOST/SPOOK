@@ -4,10 +4,13 @@ import sys
 from pathlib import Path
 
 import yaml
+import readout_path
 
 
 def render(source):
     spec = yaml.safe_load(source.read_text())
+    if "paths" in spec:
+        return readout_path.render(spec)
     panels = []
     for i, (title, unit, expr) in enumerate(spec["panels"]):
         panels.append({

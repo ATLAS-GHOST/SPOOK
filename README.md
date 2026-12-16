@@ -36,3 +36,15 @@ The heartbeat legend identifies the mode (loopback or rx_fpga), backend,
 inference setting, DAQIRI version and source revisions. Samples older than
 ten seconds disappear from the live view. No data means no recent telemetry,
 not zero packet loss. Last RX age is sampled at the readout telemetry cadence.
+
+Open **Services / A-GHOST Readout Path** (`/d/aghost-readout-path`) for the
+current IGX payload path. Readout and SPOOK must both include the topology
+update. Green links indicate measured stage activity; gray links are configured
+but idle. Dashed blue denotes CPU queue control. Rates are per stage, not
+independent measurements of every cable or memory copy. Model batch is the
+configured leading input dimension, not the DAQIRI burst size. The score-file
+branch indicates capture is enabled, not that a disk write was verified.
+
+To add a mode, add its heartbeat worker name and edges under `paths` in
+[`readout-path.yml`](services/dashboards/readout-path.yml), extend the graph
+fixtures, and rebuild SPOOK. Templates are shipped inside the image.

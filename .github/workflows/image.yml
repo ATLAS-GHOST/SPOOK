@@ -45,6 +45,8 @@ jobs:
       - name: Verify SPOOK image
         run: |
           docker image inspect aghost-spook:ci >/dev/null
+          python3 services/test_readout_path.py | docker run --rm -i --network none \
+            --entrypoint sh aghost-spook:ci -ec 'cd /tmp; cat > path-tests.yml; /opt/prometheus/promtool test rules path-tests.yml'
           docker run --rm --entrypoint /bin/sh aghost-spook:ci -ec '
             test -x /entrypoint.sh
             test -x /opt/prometheus/prometheus
@@ -70,7 +72,7 @@ jobs:
               wget -q -O /dev/null http://127.0.0.1:9464/metrics
               wget -q -O /dev/null http://127.0.0.1:8888/metrics
               wget -q -O /dev/null http://127.0.0.1:3000/metrics
-              for uid in aghost-ipbus aghost-ptp aghost-spook aghost-readout; do
+              for uid in aghost-ipbus aghost-ptp aghost-spook aghost-readout aghost-readout-path; do
                 wget -q --header="Authorization: Basic YWRtaW46YWRtaW4=" -O /dev/null "http://127.0.0.1:3000/api/dashboards/uid/$uid"
               done
             '; then
